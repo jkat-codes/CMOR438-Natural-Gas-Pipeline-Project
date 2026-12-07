@@ -12,7 +12,9 @@ import pytest
 from dsm_project.config import ProjectConfig, load_config
 from dsm_project.data.phmsa import REQUIRED_COLUMNS, TIME_COLUMN
 
-FIXTURE_CSV = Path(__file__).parents[1] / "data" / "fixtures" / "phmsa_incidents_small.csv"
+FIXTURE_CSV = (
+    Path(__file__).parents[1] / "data" / "fixtures" / "phmsa_incidents_small.csv"
+)
 
 DEFAULT_TASKS = """
 [tasks.classification]
@@ -55,7 +57,11 @@ def incident_frame() -> pd.DataFrame:
 
     frame = pd.read_csv(
         FIXTURE_CSV,
-        dtype={"REPORT_NUMBER": "string", "CAUSE": "string", "COMMODITY_RELEASED_TYPE": "string"},
+        dtype={
+            "REPORT_NUMBER": "string",
+            "CAUSE": "string",
+            "COMMODITY_RELEASED_TYPE": "string",
+        },
         parse_dates=[TIME_COLUMN],
     )
     frame["is_final"] = frame["is_final"].astype(bool)
@@ -82,7 +88,9 @@ def make_config(tmp_path: Path, incidents_path: Path) -> Callable[..., ProjectCo
     def _make(*, extra_dataset: str = "", tasks: str = DEFAULT_TASKS) -> ProjectConfig:
         config_file = tmp_path / "configs" / "student.toml"
         config_file.parent.mkdir(exist_ok=True)
-        config_file.write_text(CONFIG_TEMPLATE.format(extra_dataset=extra_dataset, tasks=tasks))
+        config_file.write_text(
+            CONFIG_TEMPLATE.format(extra_dataset=extra_dataset, tasks=tasks)
+        )
         return load_config(config_file)
 
     return _make

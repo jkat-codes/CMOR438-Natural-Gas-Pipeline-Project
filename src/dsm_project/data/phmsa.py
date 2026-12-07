@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-import pandas as pd 
-import numpy as np
 
+import numpy as np
+import pandas as pd
 
 from dsm_project.config import ProjectConfig
 from dsm_project.contracts import (
@@ -81,7 +81,14 @@ FEATURES: tuple[str, ...] = DERIVED_FEATURES + SOURCE_FEATURES
 # Cause-specific report sections. An operator fills in only the section for the
 # cause they reported, so any of these columns would reveal the label.
 EXCLUDED_PREFIXES: tuple[str, ...] = (
-    "NF_", "EX_", "OSF_", "PWJF_", "EQ_", "IO_", "RELATED_", "ROOT_CAUSE_",
+    "NF_",
+    "EX_",
+    "OSF_",
+    "PWJF_",
+    "EQ_",
+    "IO_",
+    "RELATED_",
+    "ROOT_CAUSE_",
 )
 
 REQUIRED_COLUMNS: tuple[str, ...] = (
@@ -104,36 +111,42 @@ def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-def read_incidents(path: Path, expected_sha256: str | None = None) -> pd.DataFrame: 
-    if not path.is_file(): 
+
+def read_incidents(path: Path, expected_sha256: str | None = None) -> pd.DataFrame:
+    if not path.is_file():
         raise FileNotFoundError(
             f"Processed PHMSA data not found: {path}. "
             "Run notebooks/00-acquisition.ipynb to create it."
         )
 
-    if expected_sha256 is not None: 
+    if expected_sha256 is not None:
         actual = sha256_file(path)
-        if actual != expected_sha256.strip().lower(): 
+        if actual != expected_sha256.strip().lower():
             raise ValueError(
-                f"Checksum mismatch for {path.name}: expected {expected_sha256}, got {actual}"
+                f"Checksum mismatch for {path.name}: "
+                f"expected {expected_sha256}, got {actual}"
             )
 
     frame = pd.read_parquet(path)
     missing = [column for column in REQUIRED_COLUMNS if column not in frame.columns]
 
-    if missing: 
+    if missing:
         raise ValueError(f"Processed data is missing required columns: {missing}")
 
     return frame
 
-def filter_scope(frame: pd.DataFrame) -> pd.DataFrame: 
+
+def filter_scope(frame: pd.DataFrame) -> pd.DataFrame:
     commodity = frame["COMMODITY_RELEASED_TYPE"]
 
-    in_scope = frame["is_final"].astype(bool) & (commodity.isin(KEPT_COMMODITIES) | commodity.isna())
+    in_scope = frame["is_final"].astype(bool) & (
+        commodity.isin(KEPT_COMMODITIES) | commodity.isna()
+    )
 
     return frame.loc[in_scope].reset_index(drop=True)
 
-def add_derived_columns(frame: pd.DataFrame) -> pd.DataFrame: 
+
+def add_derived_columns(frame: pd.DataFrame) -> pd.DataFrame:
     timestamp = frame[TIME_COLUMN]
 
     return frame.assign(
@@ -143,14 +156,14 @@ def add_derived_columns(frame: pd.DataFrame) -> pd.DataFrame:
         **{COST_TARGET: np.log1p(frame[COST_SOURCE])},
     )
 
-class PHMSAIncidentAdapter: 
 
+class PHMSAIncidentAdapter:
     TASK_TARGETS = {
-        "classification": (TaskKind.CLASSIFICATION, CAUSE_TARGET), 
-        "regression": (TaskKind.REGRESSION, COST_TARGET)
+        "classification": (TaskKind.CLASSIFICATION, CAUSE_TARGET),
+        "regression": (TaskKind.REGRESSION, COST_TARGET),
     }
 
-    def load(self, config: ProjectConfig) -> ProjectDataset: 
+    def load(self, config: ProjectConfig) -> ProjectDataset:
 
         relative_path = str(config.dataset.get("path", "")).strip()
 
