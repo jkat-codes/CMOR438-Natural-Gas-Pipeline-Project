@@ -107,8 +107,8 @@ def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
 def read_incidents(path: Path, expected_sha256: str | None = None) -> pd.DataFrame: 
     if not path.is_file(): 
         raise FileNotFoundError(
-            f"Process PHMSA data not found: {path}"
-            "Run notebooks/00-acquisition.py to create it."
+            f"Processed PHMSA data not found: {path}. "
+            "Run notebooks/00-acquisition.ipynb to create it."
         )
 
     if expected_sha256 is not None: 
@@ -138,7 +138,7 @@ def add_derived_columns(frame: pd.DataFrame) -> pd.DataFrame:
 
     return frame.assign(
         incident_month=timestamp.dt.month,
-        incident_weekday=timestamp.dt.dayofweek,
+        incident_weekday=timestamp.dt.day_of_week,
         incident_hour=timestamp.dt.hour,
         **{COST_TARGET: np.log1p(frame[COST_SOURCE])},
     )
