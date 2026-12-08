@@ -10,6 +10,9 @@ TEST_START = "2022-01-01"
 TRAIN_SET = {"T001", "T002", "T003", "T004", "T010", "T011", "T012"}
 VALIDATION_SET = {"T005", "T006"}
 TEST_SET = {"T007", "T008", "T009", "T013", "T014"}
+TRAIN_BOUND = "T004"
+VALIDATION_BOUND = ["T005", "T006"]
+TEST_BOUND = "T007"
 
 # Helper function
 def members(window: pd.DataFrame) -> set[str]:
@@ -25,6 +28,16 @@ def test_expected_reports(incident_frame: pd.DataFrame) -> None:
     assert members(partition.train) == TRAIN_SET
     assert members(partition.test) == TEST_SET
     assert members(partition.validation) == VALIDATION_SET
+
+def test_expected_bounds(incident_frame: pd.DataFrame) -> None: 
+    partition = temporal_partition(
+        incident_frame, "LOCAL_DATETIME", VALIDATION_START, TEST_START
+    )
+
+    assert TRAIN_BOUND in partition.train[IDENTIFIER].values
+    assert VALIDATION_BOUND[0] in partition.validation[IDENTIFIER].values 
+    assert VALIDATION_BOUND[1] in partition.validation[IDENTIFIER].values
+    assert TEST_BOUND in partition.test[IDENTIFIER].values
 
 
 def test_correct_train_partition(make_config) -> None: 
