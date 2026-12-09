@@ -20,6 +20,7 @@ def members(window: pd.DataFrame) -> set[str]:
     return set(window[IDENTIFIER])
 
 
+# Correctness tests
 def test_expected_reports(incident_frame: pd.DataFrame) -> None: 
     partition = temporal_partition(
         incident_frame, "LOCAL_DATETIME", VALIDATION_START, TEST_START
@@ -38,6 +39,49 @@ def test_expected_bounds(incident_frame: pd.DataFrame) -> None:
     assert VALIDATION_BOUND[0] in partition.validation[IDENTIFIER].values 
     assert VALIDATION_BOUND[1] in partition.validation[IDENTIFIER].values
     assert TEST_BOUND in partition.test[IDENTIFIER].values
+
+# Output
+def test_expected_coverage(incident_frame: pd.DataFrame) -> None: 
+    # Original copy
+    orig_copy = incident_frame.copy()
+    shuffled_copy = incident_frame.copy()
+    shuffled_copy.sample(frac=1).reset_index(drop=True)
+
+    partition = temporal_partition(
+        incident_frame, "LOCAL_DATETIME", VALIDATION_START, TEST_START
+    )
+
+    train = partition.train[IDENTIFIER].values
+    test = partition.test[IDENTIFIER].values
+    validation = partition.validation[IDENTIFIER].values
+
+    # Uniqueness (Coverage)
+    all_disjoint = (
+        set(train).isdisjoint(test) 
+        and set (train).isdisjoint(validation)
+        and set(test).isdisjoint(validation)
+    )
+
+    # Shuffle comparison
+    shuffled_partition = temporal_partition(
+        shuffled_copy, "LOCAL_DATETIME", VALIDATION_START, TEST_START
+    )
+
+    assert all_disjoint
+
+    assert (partition.sizes["train"] + partition.sizes["validation"] 
+    + partition.sizes["test"]) == len(incident_frame)
+
+    pd.testing.assert_frame_equal(incident_frame, orig_copy)
+
+    pd.testing.assert_frame_equal(shuffled_partition.test, partition.test)
+    pd.testing.assert_frame_equal(shuffled_partition.train, partition.train)
+    pd.testing.assert_frame_equal(shuffled_partition.validation, partition.validation)
+
+
+
+
+    
 
 
 def test_correct_train_partition(make_config) -> None: 
