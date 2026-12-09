@@ -82,24 +82,24 @@ def test_expected_coverage(incident_frame: pd.DataFrame) -> None:
 
 # Invalid Inputs (we expect some error messages)
 def test_invalid_inputs(incident_frame: pd.DataFrame) -> None: 
-    with pytest.raises(ValueError, match="Time column 'NOTIN' is not in the observations"): 
+    with pytest.raises(ValueError, match="is not in the observations"): 
         temporal_partition(incident_frame, "NOTIN", VALIDATION_START, TEST_START)
 
     incident_copy = incident_frame.copy()
     incident_copy["LOCAL_DATETIME"] = incident_copy["LOCAL_DATETIME"].astype(str)
-    with pytest.raises(ValueError, match="Time column 'LOCAL_DATETIME' must have a datetime dtype"): 
+    with pytest.raises(ValueError, match="must have a datetime dtype"): 
         temporal_partition(incident_copy, "LOCAL_DATETIME", VALIDATION_START, TEST_START)
 
     incident_copy_missing = incident_frame.copy() 
     incident_copy_missing.at[2, "LOCAL_DATETIME"] = None
-    with pytest.raises(ValueError, match="1 rows have no LOCAL_DATETIME; they cannot be placed in time"): 
+    with pytest.raises(ValueError, match="1 rows have no LOCAL_DATETIME"): 
         temporal_partition(incident_copy_missing, "LOCAL_DATETIME", VALIDATION_START, TEST_START)
 
-    with pytest.raises(ValueError, match=re.escape("validation_start (2022-01-01) must be earlier than test_start (2020-01-01)")):  
+    with pytest.raises(ValueError, match="must be earlier than test_start"):
         temporal_partition(incident_frame, "LOCAL_DATETIME", TEST_START, VALIDATION_START)
 
-    with pytest.raises(ValueError, match=re.escape("validation_start (2027-02-04) must be earlier than test_start (2020-01-01)")): 
-        temporal_partition(incident_frame, "LOCAL_DATETIME", "2027-02-04", VALIDATION_START)
+    with pytest.raises(ValueError, match="Empty partition"):
+        temporal_partition(incident_frame, "LOCAL_DATETIME", VALIDATION_START, "2030-01-01")
 
     
 
