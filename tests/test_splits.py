@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+import re
 
 from dsm_project.data import load_project_dataset
 from dsm_project.data.splits import temporal_partition, partition_from_config
@@ -14,7 +15,7 @@ TRAIN_BOUND = "T004"
 VALIDATION_BOUND = ["T005", "T006"]
 TEST_BOUND = "T007"
 
-# Helper function
+# Helper function to return the values in ["REPORT_NUMBER"]
 def members(window: pd.DataFrame) -> set[str]:
     # Return a set of the window's REPORT_NUMBER values
     return set(window[IDENTIFIER])
@@ -78,11 +79,28 @@ def test_expected_coverage(incident_frame: pd.DataFrame) -> None:
     pd.testing.assert_frame_equal(shuffled_partition.train, partition.train)
     pd.testing.assert_frame_equal(shuffled_partition.validation, partition.validation)
 
+# Invalid Inputs (we expect some error messages)
+def test_invalid_inputs(incident_frame: pd.DataFrame) -> None: 
+    with pytest.raises(ValueError, match="Time column 'NOTIN' is not in the observations"): 
+        temporal_partition(incident_frame, "NOTIN", VALIDATION_START, TEST_START)
 
+    incident_copy = incident_frame.copy()
+    incident_copy["LOCAL_DATETIME"] = incident_copy["LOCAL_DATETIME"].astype(str)
+    with pytest.raises(ValueError, match="Time column 'LOCAL_DATETIME' must have a datetime dtype"): 
+        temporal_partition(incident_copy, "LOCAL_DATETIME", VALIDATION_START, TEST_START)
 
+    incident_copy_missing = incident_frame.copy() 
+    incident_copy_missing.at[2, "LOCAL_DATETIME"] = None
+    with pytest.raises(ValueError, match="1 rows have no LOCAL_DATETIME; they cannot be placed in time"): 
+        temporal_partition(incident_copy_missing, "LOCAL_DATETIME", VALIDATION_START, TEST_START)
+
+    with pytest.raises(ValueError, match=re.escape("validation_start (2022-01-01) must be earlier than test_start (2020-01-01)")):  
+        temporal_partition(incident_frame, "LOCAL_DATETIME", TEST_START, VALIDATION_START)
+
+    with pytest.raises(ValueError, match=re.escape("validation_start (2027-02-04) must be earlier than test_start (2020-01-01)")): 
+        temporal_partition(incident_frame, "LOCAL_DATETIME", "2027-02-04", VALIDATION_START)
 
     
-
 
 def test_correct_train_partition(make_config) -> None: 
     config = make_config()
