@@ -48,6 +48,9 @@ identifier = "REPORT_NUMBER"
 [split]
 random_state = 1
 test_fraction = 0.25
+time_column = "LOCAL_DATETIME"
+validation_start = "2020-01-01"
+test_start = "2022-01-01"
 """
 
 
