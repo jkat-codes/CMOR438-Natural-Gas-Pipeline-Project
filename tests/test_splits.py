@@ -2,6 +2,8 @@ import pandas as pd
 import pytest
 import re
 
+import dataclasses
+
 from dsm_project.data import load_project_dataset
 from dsm_project.data.splits import temporal_partition, partition_from_config
 from dsm_project.data.phmsa import IDENTIFIER
@@ -45,8 +47,7 @@ def test_expected_bounds(incident_frame: pd.DataFrame) -> None:
 def test_expected_coverage(incident_frame: pd.DataFrame) -> None: 
     # Original copy
     orig_copy = incident_frame.copy()
-    shuffled_copy = incident_frame.copy()
-    shuffled_copy.sample(frac=1).reset_index(drop=True)
+    shuffled_copy = incident_frame.sample(frac=1, random_state=0)
 
     partition = temporal_partition(
         incident_frame, "LOCAL_DATETIME", VALIDATION_START, TEST_START
@@ -75,9 +76,9 @@ def test_expected_coverage(incident_frame: pd.DataFrame) -> None:
 
     pd.testing.assert_frame_equal(incident_frame, orig_copy)
 
-    pd.testing.assert_frame_equal(shuffled_partition.test, partition.test)
-    pd.testing.assert_frame_equal(shuffled_partition.train, partition.train)
-    pd.testing.assert_frame_equal(shuffled_partition.validation, partition.validation)
+    assert members(shuffled_partition.test) == members(partition.test)
+    assert members(shuffled_partition.train) == members(partition.train)
+    assert members(shuffled_partition.validation) == members(partition.validation)
 
 # Invalid Inputs (we expect some error messages)
 def test_invalid_inputs(incident_frame: pd.DataFrame) -> None: 
