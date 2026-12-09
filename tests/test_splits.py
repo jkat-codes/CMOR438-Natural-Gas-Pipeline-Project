@@ -101,8 +101,7 @@ def test_invalid_inputs(incident_frame: pd.DataFrame) -> None:
     with pytest.raises(ValueError, match="Empty partition"):
         temporal_partition(incident_frame, "LOCAL_DATETIME", VALIDATION_START, "2030-01-01")
 
-    
-
+# Checks all partitions
 def test_correct_train_partition(make_config) -> None: 
     config = make_config()
     dataset = load_project_dataset(config)
@@ -114,3 +113,19 @@ def test_correct_train_partition(make_config) -> None:
     assert members(from_config.train) == members(direct.train)
     assert members(from_config.test) == members(direct.test)
     assert members(from_config.validation) == members(direct.validation)
+
+# Checks for missing sections 
+def test_partition_from_config_missing(make_config) -> None: 
+    config = make_config()
+    dataset = load_project_dataset(config)
+
+    split_without_test = {
+        key: value for key, value in config.split.items() if key != "test_start"
+    }
+
+    broken_config = dataclasses.replace(config, split=split_without_test)
+
+    with pytest.raises(ValueError, match="missing required keys") as error: 
+        partition_from_config(dataset, broken_config)
+
+    assert "test_start" in str(error.value)
