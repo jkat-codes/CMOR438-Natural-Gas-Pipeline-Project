@@ -60,7 +60,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "knn_regressor", "decision_tree_classifier", "decision_tree_regressor",
         "random_forest_classifier", "random_forest_regressor",
         "gradient_boosting_regressor", "mlp_classifier", "mlp_regressor",
-        "pca",
+        "pca", "kmeans"
     }
     assert {"batch_linear_regression", *required} <= names
 
