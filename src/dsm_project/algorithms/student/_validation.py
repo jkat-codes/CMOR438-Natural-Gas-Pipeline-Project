@@ -3,7 +3,9 @@ import pandas as pd
 from numpy.typing import ArrayLike, NDArray
 
 
-def check_features(features: ArrayLike, n_features: int | None = None) -> NDArray[np.float64]: 
+def check_features(
+        features: ArrayLike, 
+        n_features: int | None = None) -> NDArray[np.float64]: 
     # Converts the input to a float array
     try: 
         arr = np.asarray_chkfinite(features, dtype=np.float64)
