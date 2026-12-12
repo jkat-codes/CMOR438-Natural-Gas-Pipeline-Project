@@ -7,7 +7,7 @@ import pytest
 from sklearn.linear_model import LinearRegression as SkLinearRegression
 from sklearn.linear_model import Ridge
 
-from dsm_project.algorithms.student.linear_models import LinearRegression
+from dsm_project import LinearRegression
 
 SOLVERS = ["normal", "gradient_descent"]
 
