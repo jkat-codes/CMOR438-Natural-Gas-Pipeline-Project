@@ -6,7 +6,7 @@ from dsm_project.algorithms.student._validation import (
     check_is_fitted,
     check_targets,
 )
-from dsm_project.algorithms.student.linear_models import LinearRegression
+from dsm_project import LinearRegression
 
 
 def test_check_features() -> None: 
