@@ -26,7 +26,7 @@ def check_features(features: ArrayLike, n_features: int | None = None) -> NDArra
 
     return arr
 
-def check_targets(targets, n_samples, numeric=True) -> NDArray: 
+def check_targets(targets, n_samples, *, numeric: bool = False) -> NDArray: 
     # Converts targets to 1-D, with one per row, not forcing float
     arr = np.asarray(targets)
 
