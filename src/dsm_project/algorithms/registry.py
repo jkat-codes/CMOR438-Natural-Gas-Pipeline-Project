@@ -19,7 +19,7 @@ from dsm_project.algorithms.student.supervised_learning import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
-from dsm_project.algorithms.student.unsupervised_learning import PCA, KMeans, DBSCAN
+from dsm_project.algorithms.student.unsupervised_learning import DBSCAN, PCA, KMeans
 
 EstimatorFactory = Callable[..., Any]
 
