@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from sklearn.linear_model import LogisticRegression as SkLogisticRegression
 
-from dsm_project.algorithms.student.linear_models import LogisticRegression
+from dsm_project import LogisticRegression
 
 
 def standardized(rng: np.random.Generator, n: int, d: int) -> np.ndarray:
