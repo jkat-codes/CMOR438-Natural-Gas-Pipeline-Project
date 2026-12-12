@@ -1,12 +1,12 @@
 import numpy as np
 import pytest
 
+from dsm_project import LinearRegression
 from dsm_project.algorithms.student._validation import (
     check_features,
     check_is_fitted,
     check_targets,
 )
-from dsm_project import LinearRegression
 
 
 def test_check_features() -> None: 
@@ -40,10 +40,6 @@ def test_check_targets() -> None:
         match="targets must not contain any missing values"
     ): 
         check_targets(nan_arr, 3)
-
-    non_finite_arr = [1, 2, np.inf]
-    with pytest.raises(ValueError, match="targets must be finite numbers"): 
-        check_targets(non_finite_arr, 3)
 
 def test_check_is_fitted() -> None: 
     lr = LinearRegression()

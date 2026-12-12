@@ -114,7 +114,7 @@ class _BaseMLP(BaseEstimator):
         gain = 2.0 if self.activation == "relu" else 1.0
         weights = [
             rng.normal(scale=np.sqrt(gain / fan_in), size=(fan_in, fan_out))
-            for fan_in, fan_out in zip(sizes[:-1], sizes[1:])
+            for fan_in, fan_out in zip(sizes[:-1], sizes[1:], strict=True)
         ]
         biases = [np.zeros(fan_out) for fan_out in sizes[1:]]
         return weights, biases
@@ -128,7 +128,7 @@ class _BaseMLP(BaseEstimator):
 
         activations = [features]
         pre_activations: Parameters = []
-        for layer, (w, b) in enumerate(zip(weights, biases)):
+        for layer, (w, b) in enumerate(zip(weights, biases, strict=True)):
             z = activations[-1] @ w + b
             pre_activations.append(z)
             is_output = layer == len(weights) - 1
@@ -195,8 +195,7 @@ class _BaseMLP(BaseEstimator):
         history: list[float] = []
         best = np.inf
         stalled = 0
-        epoch = 0
-        for epoch in range(1, self.max_epochs + 1):
+        for _ in range(self.max_epochs):
             order = rng.permutation(n_samples)  # reshuffle every epoch
             for start in range(0, n_samples, batch_size):
                 rows = order[start : start + batch_size]
@@ -221,7 +220,7 @@ class _BaseMLP(BaseEstimator):
         self.coefs_ = weights
         self.intercepts_ = biases
         self.loss_history_ = np.asarray(history)
-        self.n_iter_ = epoch
+        self.n_iter_ = len(history)  # epochs actually run
         self.n_features_in_ = features.shape[1]
 
     def _output_scores(self, X: ArrayLike) -> NDArray[np.float64]:

@@ -75,7 +75,7 @@ def test_backpropagation_matches_finite_differences(
     )
     numeric = numeric_gradients(model, weights, biases, features, targets)
 
-    for analytic, approx in zip([*weight_grads, *bias_grads], numeric):
+    for analytic, approx in zip([*weight_grads, *bias_grads], numeric, strict=False):
         np.testing.assert_allclose(analytic, approx, atol=1e-6)
 
 
@@ -186,7 +186,7 @@ def test_same_seed_gives_same_network() -> None:
     first = MLPClassifier(random_state=3, max_epochs=20).fit(features, labels)
     second = MLPClassifier(random_state=3, max_epochs=20).fit(features, labels)
 
-    for a, b in zip(first.coefs_, second.coefs_):
+    for a, b in zip(first.coefs_, second.coefs_, strict=False):
         np.testing.assert_array_equal(a, b)
 
 
