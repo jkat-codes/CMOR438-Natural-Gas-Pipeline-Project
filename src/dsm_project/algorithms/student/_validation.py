@@ -1,7 +1,7 @@
-import numpy as np 
+import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 
-from numpy.typing import NDArray, ArrayLike
 
 def check_features(features: ArrayLike, n_features: int | None = None) -> NDArray[np.float64]: 
     # Converts the input to a float array
