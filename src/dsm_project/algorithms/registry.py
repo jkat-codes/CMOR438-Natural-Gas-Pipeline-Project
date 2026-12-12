@@ -6,14 +6,42 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.supervised_learning import (
+    DecisionTreeClassifier,
+    DecisionTreeRegressor,
+    GradientBoostingRegressor,
+    KNNClassifier,
+    KNNRegressor,
+    LinearRegression,
+    LogisticRegression,
+    MLPClassifier,
+    MLPRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
+from dsm_project.algorithms.student.unsupervised_learning import PCA
 
 EstimatorFactory = Callable[..., Any]
 
-# The transparent linear regressor is the completed exemplar. Students add
-# reviewed implementations here; trusted-library references do not belong in
-# this mapping.
+# The template's transparent linear regressor is kept as its completed exemplar.
+# Student implementations are registered below it; trusted-library references
+# do not belong in this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
+    # Supervised learning
+    "linear_regression": LinearRegression,
+    "logistic_regression": LogisticRegression,
+    "knn_classifier": KNNClassifier,
+    "knn_regressor": KNNRegressor,
+    "decision_tree_classifier": DecisionTreeClassifier,
+    "decision_tree_regressor": DecisionTreeRegressor,
+    "random_forest_classifier": RandomForestClassifier,
+    "random_forest_regressor": RandomForestRegressor,
+    "gradient_boosting_regressor": GradientBoostingRegressor,
+    "mlp_classifier": MLPClassifier,
+    "mlp_regressor": MLPRegressor,
+    # Unsupervised learning
+    "pca": PCA,
 }
 
 
