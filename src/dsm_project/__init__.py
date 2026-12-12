@@ -17,7 +17,7 @@ from dsm_project.algorithms.student.supervised_learning import (
     RandomForestClassifier,
     RandomForestRegressor,
 )
-from dsm_project.algorithms.student.unsupervised_learning import PCA, KMeans, DBSCAN
+from dsm_project.algorithms.student.unsupervised_learning import DBSCAN, PCA, KMeans
 from dsm_project.config import ProjectConfig, load_config
 from dsm_project.contracts import DatasetAdapter, ProjectDataset, TaskDefinition
 
@@ -37,7 +37,7 @@ __all__ = [
     # Unsupervised learning
     "PCA",
     "KMeans", 
-    "DBSCAN"
+    "DBSCAN", 
     # Project configuration and data contracts
     "DatasetAdapter",
     "ProjectConfig",
