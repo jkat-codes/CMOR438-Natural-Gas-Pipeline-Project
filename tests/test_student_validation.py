@@ -1,8 +1,13 @@
 import numpy as np
 import pytest
 
-from dsm_project.algorithms.student._validation import check_features, check_targets, check_is_fitted
+from dsm_project.algorithms.student._validation import (
+    check_features,
+    check_is_fitted,
+    check_targets,
+)
 from dsm_project.algorithms.student.linear_models import LinearRegression
+
 
 def test_check_features() -> None: 
     empty_arr = [[]]
@@ -17,7 +22,7 @@ def test_check_features() -> None:
     with pytest.raises(ValueError, match="features have 3 columns;the model was fitted with 4"): 
         check_features(features_arr, n_features=4)
 
-def test_check_features() -> None: 
+def test_check_targets() -> None: 
     dim_arr = np.zeros((2, 2))
     with pytest.raises(ValueError, match="targets must be 1D"): 
         check_targets(dim_arr, 0)
