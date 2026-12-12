@@ -19,7 +19,10 @@ def test_check_features() -> None:
         check_features(dim_arr)
 
     features_arr = np.zeros((2, 3))
-    with pytest.raises(ValueError, match="features have 3 columns;the model was fitted with 4"): 
+    with pytest.raises(
+        ValueError, 
+        match="features have 3 columns;the model was fitted with 4"
+    ): 
         check_features(features_arr, n_features=4)
 
 def test_check_targets() -> None: 
@@ -32,7 +35,10 @@ def test_check_targets() -> None:
         check_targets(features_arr, 4)
 
     nan_arr = [1, 2, None]
-    with pytest.raises(ValueError, match="targets must not contain any missing values"): 
+    with pytest.raises(
+        ValueError, 
+        match="targets must not contain any missing values"
+    ): 
         check_targets(nan_arr, 3)
 
     non_finite_arr = [1, 2, np.inf]
@@ -41,5 +47,8 @@ def test_check_targets() -> None:
 
 def test_check_is_fitted() -> None: 
     lr = LinearRegression()
-    with pytest.raises(RuntimeError, match="LinearRegression is not fitted; call it first"): 
+    with pytest.raises(
+        RuntimeError, 
+        match="LinearRegression is not fitted; call it first"
+    ): 
         check_is_fitted(lr, "None")
