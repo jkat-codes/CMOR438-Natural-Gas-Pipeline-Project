@@ -53,16 +53,24 @@ def test_estimators_reject_use_before_fit() -> None:
     with pytest.raises(RuntimeError, match="fit must be called"):
         MeanRegressor().predict([[1.0]])
 
-
 def test_student_registry_exposes_only_explicit_implementations() -> None:
-    assert registered_student_algorithms() == ("batch_linear_regression",)
+    names = set(registered_student_algorithms())
+    required = {
+        "linear_regression", "logistic_regression", "knn_classifier",
+        "knn_regressor", "decision_tree_classifier", "decision_tree_regressor",
+        "random_forest_classifier", "random_forest_regressor",
+        "gradient_boosting_regressor", "mlp_classifier", "mlp_regressor",
+        "pca",
+    }
+    assert {"batch_linear_regression", *required} <= names
+
     estimator = create_student_algorithm(
         "batch_linear_regression", learning_rate=0.05
     )
     assert isinstance(estimator, BatchLinearRegressor)
 
     with pytest.raises(ValueError, match="Unknown student algorithm"):
-        create_student_algorithm("logistic_regression")
+        create_student_algorithm("not_an_algorithm")
 
 
 def test_batch_linear_regressor_composes_with_sklearn_pipeline() -> None:
