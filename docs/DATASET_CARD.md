@@ -7,13 +7,15 @@
   (PHMSA), U.S. Department of Transportation
 - **Retrieval method and date:** Manual download from the
   [PHMSA pipeline incident data page](https://www.phmsa.dot.gov/data-and-statistics/pipeline/distribution-transmission-gathering-lng-and-liquid-accident-and-incident-data),
-  file `incident_gas_distribution_jan2010_present.txt`, retrieved _fill in date_.
+  file `incident_gas_distribution_jan2010_present.txt`, retrieved October 6th, 2026.
 - **License or access agreement:** U.S. federal government public data; no
   credentials required.
 - **Immutable version:** SHA-256
   `fb98390d443eff00a6de9f5046c15ca9de19f6dc18488f8fb053b8da43eac533`.
   PHMSA updates the file over time, so this checksum identifies the exact
-  version used. The adapter verifies it at load time.
+  version used. `notebooks/00-acquisition.ipynb` also checks the expected shape
+  (1,592 × 468) before cleaning. The processed file it writes is what the
+  project loads.
 
 **File format:** tab-separated text, UTF-8, Windows line endings, one header
 row, 1,592 rows × 468 columns, about 4.2 MB.
@@ -119,16 +121,20 @@ Partitions by incident year: training 2010–2019 (977), validation 2020–2021
 
 ## Data access and privacy
 
-- **Committed:** the adapter code, configuration, this card, and a fixture of
-  about 50 rows in `data/fixtures/`. The fixture has every contact and personal
-  field removed and covers edge cases: unknown values, zero cost, rare causes,
-  and the shared-timestamp pair.
+- **Committed:**
+  - the processed dataset `data/processed/gas_distribution_incidents.parquet`
+    (personal fields already removed), its manifest, and logs of every removed
+    row, dropped column, and changed value;
+  - the adapter code, configuration, and this card;
+  - a 14-row synthetic fixture in `data/fixtures/` for adapter tests, covering
+    every cause, timestamps on the split boundaries, zero cost, a missing
+    commodity, other commodities, and non-final reports.
 - **Local only:** the raw file, in `data/local/`, which Git ignores.
 - **Personal fields dropped at ingestion:** names, titles, emails, telephone
   and fax numbers of report preparers, authorizers, and local contacts (12
   columns), plus operator street addresses. They are never committed, logged,
   or served.
-- **Credentials:** none. CI runs entirely on the fixture.
+- **Credentials:** none. CI uses the committed processed dataset and the fixture.
 
 ## Representativeness and limitations
 
