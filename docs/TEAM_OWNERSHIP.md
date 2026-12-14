@@ -19,13 +19,15 @@ single participant listed above.
 - **Owned interfaces:**
   - PHMSA data adapter and fixture;
   - student algorithms under `src/dsm_project/algorithms/student/`;
+  - time-based split, preprocessing, and bootstrap evaluation;
   - experiment configuration;
-  - prediction API and client;
-  - logging and monitoring.
-- **Tests:** unit, property, differential, integration, and API tests under
-  `tests/`.
+  - the three case-study notebooks.
+- **Out of scope:** the template's prediction API, client, monitoring, and
+  deployment ([ADR 0002](decisions/0002-scope-revision.md)).
+- **Tests:** unit, differential (against scikit-learn), and notebook tests
+  under `tests/`.
 - **Documentation:** README, product contract, dataset card, model card,
-  operations, and decision records.
+  operations, provenance, and decision records.
 - **Related issues and pull requests:** tracked in the repository's Issues and
   Pull requests tabs. Each pull request links the issue it closes.
 - **Dependencies on teammates:** none.
@@ -51,4 +53,4 @@ single participant listed above.
 ## Maintenance responsibility
 
 @jkat-codes investigates defects in every component through final
-review on 11 December 2026.
+submission on 15 December 2026.
