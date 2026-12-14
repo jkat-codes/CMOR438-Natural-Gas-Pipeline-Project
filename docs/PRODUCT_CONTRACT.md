@@ -60,17 +60,22 @@ without it so that the dependence is visible.
 
 ## Task-algorithm matrix
 
-| Course family                       | Project task                          | Applicable?                           | Mathematical justification                                                                                                                                                                  | Evidence         |
-| ----------------------------------- | ------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Linear regression                   | Cost regression                       | Yes                                   | Linear baseline for log cost; ridge penalty because one-hot categorical features are collinear                                                                                              | Notebook 03      |
-| Logistic regression                 | Cause classification                  | Yes                                   | Multinomial (softmax) model gives calibrated class probabilities for 8 causes                                                                                                               | Notebook 02      |
-| Nearest neighbors                   | Cause classification, cost regression | Yes                                   | Tests whether similar incidents share cause and cost; requires scaled features                                                                                                              | Notebooks 02, 03 |
-| Support vector machines and kernels | Cause classification                  | Linear SVM: yes. Kernel SVM: excluded | One-vs-rest hinge-loss classifier as a margin-based alternative to logistic regression. Kernel methods are excluded for time; trees and the neural network already test nonlinear structure | Notebook 02      |
-| Decision trees                      | Cause classification, cost regression | Yes                                   | Handles mixed categorical and numeric features and interactions without scaling                                                                                                             | Notebooks 02, 03 |
-| Ensembles                           | Cause classification, cost regression | Yes (random forest)                   | Reduces variance of single trees; tests whether that improves on one tree                                                                                                                   | Notebooks 02, 03 |
-| Neural networks                     | Cause classification, cost regression | Yes                                   | Softmax output for cause, linear output for log cost; tests nonlinear structure                                                                                                             | Notebooks 02, 03 |
-| Clustering                          | Incident profiles                     | Yes (k-means)                         | Groups incidents by pipe, material, pressure, and location features                                                                                                                         | Notebook 04      |
-| Dimensionality reduction            | Incident profiles                     | Yes (PCA)                             | Summarizes correlated numeric features before clustering and supports visualization                                                                                                         | Notebook 04      |
+Every algorithm in the final rubric is implemented from scratch in
+`src/dsm_project/algorithms/student/` and used in at least one notebook
+(01 cause classification, 02 cost regression, 03 incident profiles).
+
+| Course family | Project task | Applicable? | Mathematical justification | Evidence |
+| --- | --- | --- | --- | --- |
+| Linear regression | Cost regression | Yes (OLS and ridge) | Linear baseline for log cost; ridge penalty because one-hot categorical features are collinear | Notebook 02 |
+| Logistic regression | Cause classification | Yes | Multinomial (softmax) model gives class probabilities for 8 causes; class weighting for imbalance | Notebook 01 |
+| Nearest neighbors | Cause classification | Yes | Tests whether similar incidents share a cause; requires scaled features. `KNNRegressor` is implemented and tested but not used | Notebook 01 |
+| Support vector machines and kernels | — | Excluded | Not in the final rubric; logistic regression already provides a linear classifier ([ADR 0002](decisions/0002-scope-revision.md)) | — |
+| Decision trees (CART) | Cause classification, cost regression | Yes | Handles mixed categorical and numeric features and interactions without scaling | Notebooks 01, 02 |
+| Random forest | Cause classification, cost regression | Yes | Reduces the variance of single trees | Notebooks 01, 02 |
+| Additional ensemble | Cost regression | Yes (gradient boosting) | Reduces bias by fitting shallow trees to residuals in sequence | Notebook 02 |
+| Neural networks | Cause classification | Yes (multilayer perceptron) | Softmax output for cause; tests nonlinear structure. `MLPRegressor` is implemented and tested but not used | Notebook 01 |
+| Dimensionality reduction | Incident profiles | Yes (PCA) | Summarizes correlated profile features before clustering and supports visualization | Notebook 03 |
+| Clustering | Incident profiles | Yes (k-means, DBSCAN) | k-means groups incidents into compact profiles; DBSCAN finds dense groups and flags incidents in sparse regions | Notebook 03 |
 
 ## Evaluation contract
 
@@ -109,43 +114,47 @@ test set is opened.
 
 **Incident profiles**
 
-- PCA: explained variance and reconstruction error.
+- PCA: explained variance.
 - k-means: choose the number of clusters from silhouette score and stability
   across seeds and bootstrap resamples (adjusted Rand index).
-- Cause labels are used only to describe clusters after fitting, never to fit
+- DBSCAN: choose the radius from the k-distance plot; report the noise share.
+- Fitted on 2010–2019 and applied unchanged to 2020–2026 to check persistence.
+- Cause and cost are used only to describe clusters after fitting, never to fit
   them.
 
 **Uncertainty.** Bootstrap confidence intervals over test rows for every
 reported metric, and variation across random seeds for stochastic models.
 
-**Slices.** System part involved, pipe material, U.S. region, and incident year
-within the test window.
+**Failure analysis.** Per-class recall and a release-type ablation for cause;
+residuals by predicted cost and over time for cost; profile composition by
+cause and over time for clustering.
 
-**Promotion rule.** A model is promoted to the API only if its validation
-primary metric beats the best baseline and the 95% bootstrap interval of the
-difference excludes zero. Otherwise the baseline is served and the result is
-reported as negative.
+**Promotion rule.** A model is promoted, meaning recommended for the analyst's
+decision, only if it beats the best baseline on its primary metric and the 95%
+bootstrap interval of the difference excludes zero. Otherwise the baseline is
+recommended and the result is reported as negative. Results are in the
+[model card](MODEL_CARD.md).
 
 ## System interfaces
 
-| Component        | Interface                                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Data boundary    | PHMSA adapter in `src/dsm_project/data/` reads the raw file from `data/local/`; a de-identified fixture in `data/fixtures/` serves tests and CI |
-| Training         | `scripts/train.py` with `configs/student.toml`                                                                                                  |
-| Artifact         | Versioned bundle in `artifacts/` with model, configuration, feature order, data checksum, and metrics                                           |
-| Prediction API   | FastAPI service: `POST /predict` returns cause probabilities and an estimated cost range; `GET /health` and `GET /model` report model identity  |
-| User interface   | Minimal browser client in `src/dsm_project/service/static/` for entering an incident's initial details                                          |
-| Deployment       | Docker image via `compose.yaml`                                                                                                                 |
-| Logs and metrics | Structured JSON logs with request ID, model version, validation failures, latency, and prediction                                               |
-| Rollback         | Redeploy the previous artifact version; documented in [`OPERATIONS.md`](OPERATIONS.md)                                                          |
+| Component | Interface |
+| --- | --- |
+| Acquisition | `notebooks/00-acquisition.ipynb` turns the raw file in `data/local/` into `data/processed/` with removal and change logs |
+| Data boundary | PHMSA adapter (`data/phmsa.py`) loads the processed file named in `configs/student.toml`, applies the row scope, and defines the allowed features; a synthetic fixture in `data/fixtures/` serves adapter tests |
+| Split and preprocessing | `data/splits.py` (time-based split from the configuration) and `data/preprocessing.py` (fitted on training rows only) |
+| Models | Student estimators in `algorithms/student/`, registered by name in `algorithms/registry.py` |
+| Evaluation | `evaluation/bootstrap.py` for confidence intervals; scikit-learn metrics |
+| Training and results | The case-study notebooks, executed by CI on every change |
+| Artifact, prediction API, user interface, deployment, logs, rollback | **Out of scope** ([ADR 0002](decisions/0002-scope-revision.md)); the template's code for them is present but unused |
 
 ## Responsible-use boundary
 
 - **Privacy.** The source data names the people who prepared each report. All
   contact and personal fields are dropped at ingestion and never committed,
   logged, or served.
-- **Uncertainty.** Every prediction is returned as probabilities or a range,
-  never as a bare label or point estimate.
+- **Uncertainty.** Results are reported with bootstrap intervals, and the
+  notebooks recommend presenting cause predictions as probabilities and cost
+  estimates as ranges, never as a bare label or point estimate.
 - **Label quality.** Causes are assigned by the reporting operator and include
   broad "other" categories. The model learns what operators report, which is
   not necessarily the true cause.
