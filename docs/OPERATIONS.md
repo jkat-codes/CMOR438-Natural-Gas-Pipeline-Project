@@ -1,27 +1,57 @@
-# Operations and incident response
+# Operations
 
-## Service objectives
+The template's prediction service, monitoring, and deployment are out of scope
+for this project ([ADR 0002](decisions/0002-scope-revision.md)), so there are no
+service objectives, alerts, or rollback procedures. This page covers what does
+need operating: reproducing the results and refreshing the data.
 
-Define availability, latency, throughput, freshness, and model-quality
-expectations appropriate to the product.
+## Reproducing the results
 
-## Logs and metrics
+From a fresh clone:
 
-Record which request identifiers, artifact versions, validation failures,
-latencies, error counts, feature summaries, predictions, actions, and delayed
-outcomes are observed. Never log secrets or sensitive raw records.
+```bash
+uv sync --locked
+uv run python scripts/setup_project.py
+uv run ruff check src tests scripts
+uv run pytest -q
+```
 
-## Alerts and diagnosis
+`pytest` runs the package tests and executes the three case-study notebooks
+from a clean kernel. CI (`.github/workflows/quality.yml`) runs the same steps on
+every pull request and push to `main`.
 
-For each alert, state the signal, threshold, owner, first diagnostic query,
-likely hypotheses, and escalation path.
+## Refreshing the data
 
-## Deployment and rollback
+PHMSA updates the incident file over time. To use a newer version:
 
-Describe the immutable artifact, promotion evidence, deployment command,
-health check, rollback command, and data or schema compatibility boundaries.
+1. Download `incident_gas_distribution_jan2010_present.txt` into `data/local/`.
+2. Record its checksum with `shasum -a 256 data/local/incident_gas_distribution_jan2010_present.txt`.
+3. Update `EXPECTED_SHAPE` in `notebooks/00-acquisition.ipynb` if the row count
+   changed, then run it. It validates the raw table and rewrites
+   `data/processed/` with new removal and change logs.
+4. Update the retrieval date and checksum in
+   [`DATASET_CARD.md`](DATASET_CARD.md) and the `source` line of
+   `configs/student.toml`.
+5. Re-run the case-study notebooks and compare against the
+   [model card](MODEL_CARD.md).
 
-## Incident record
+## Checks after a refresh
 
-For at least one exercised failure, preserve a timeline, competing hypotheses,
-evidence, mitigation, recovery verification, and follow-up action.
+These replace runtime monitoring:
+
+- **Scope:** the number of in-scope reports per year, and the share of non-final
+  reports in recent years.
+- **Schema:** new or renamed columns (the 2020 form revision is the precedent).
+- **Cause mix:** class shares in the newest years against 2010–2019.
+- **Cost level:** median log cost per year. The model card documents an upward
+  trend that the cost model does not capture.
+- **Profiles:** the share of new reports assigned to each k-means profile, and
+  the DBSCAN noise share.
+
+If any of these moves materially, re-run selection on the validation window
+before relying on the promoted models again.
+
+## Defects
+
+Bugs are reported as GitHub issues (templates in `.github/ISSUE_TEMPLATE/`) and
+fixed on a branch with a pull request that links the issue and passes CI.
